@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ofMain.h"
+#include "ofxImGui.h"
 
 class ofApp : public ofBaseApp{
 
@@ -39,4 +40,7 @@ class ofApp : public ofBaseApp{
 	    float crtCurvature = 0.7f;
 	    float crtScanline = 0.35f;
 	    float crtDotMask = 0.25f;
+
+		// ImGui wrapper
+		ofxImGui::Gui gui;
 };

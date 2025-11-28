@@ -16,6 +16,9 @@ void ofApp::setup() {
 	ofLogNotice("ofApp") << "shader loaded after load=" << shader_blinky.isLoaded();
 	plane.set(vidGrabber.getWidth(), vidGrabber.getHeight(), 2, 2);
 	plane.mapTexCoords(0, 1, 1, 0);
+
+	// Setup ImGui
+	gui.setup();
 }
 
 //--------------------------------------------------------------
@@ -66,6 +69,11 @@ void ofApp::update() {
 				shader_crtgeom.setUniform1f("Curvature", crtCurvature);
 				shader_crtgeom.setUniform1f("ScanlineIntensity", crtScanline);
 				shader_crtgeom.setUniform1f("DotMask", crtDotMask);
+			}
+
+			// Ensure blinky intensity uniform is set when blinky is active
+			if (currentShaderIndex == 1) {
+				shader_blinky.setUniform1f("Intensity", blinkyIntensity);
 			}
 
 			srcFbo.getTexture().bind();
@@ -119,6 +127,33 @@ void ofApp::draw() {
 			vidGrabber.draw(10, 20, 160, 120);
 		}
 	}
+
+	// ImGui controls
+	gui.begin();
+	ImGui::Begin("Shader Controls");
+  ImGui::Text("Active shader: %d", currentShaderIndex);
+  switch(currentShaderIndex) {
+    case 0:
+      ImGui::Text("Passthrough");
+      break;
+    case 1:
+      if (ImGui::CollapsingHeader("Blinky")) {
+        ImGui::SliderFloat("Intensity", &blinkyIntensity, 0.0f, 10.0f);
+      }
+      break;
+    case 2:
+      if (ImGui::CollapsingHeader("CRT Geom")) {
+        ImGui::SliderFloat("Curvature", &crtCurvature, 0.0f, 1.5f);
+        ImGui::SliderFloat("Scanline", &crtScanline, 0.0f, 1.0f);
+        ImGui::SliderFloat("Dot Mask", &crtDotMask, 0.0f, 1.0f);
+      }
+      break;
+    default:
+      ImGui::Text("Unknown");
+      break;
+  }
+	ImGui::End();
+	gui.end();
 }
 
 //--------------------------------------------------------------
